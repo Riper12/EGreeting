@@ -1,0 +1,56 @@
+@model List<EGreeting.Models.Reminder>
+@{
+    ViewData["Title"] = "My Reminders";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="page-container">
+    <div class="page-header d-flex align-center" style="justify-content:space-between;flex-wrap:wrap;gap:1rem;">
+        <div>
+            <h1>🔔 My Reminders</h1>
+            <p>Keep track of important dates and events.</p>
+        </div>
+        <a asp-action="Add" class="btn btn-primary">+ Add Reminder</a>
+    </div>
+
+    @if (!Model.Any())
+    {
+        <div class="empty-state">
+            <span class="emoji">📅</span>
+            <p>No reminders yet. Add one to never miss an important date!</p>
+            <a asp-action="Add" class="btn btn-primary mt-2">Add First Reminder</a>
+        </div>
+    }
+    else
+    {
+        foreach (var r in Model)
+        {
+            bool isToday = r.EventDate.Date == DateTime.Today;
+            bool isPast = r.EventDate.Date < DateTime.Today;
+            string dotClass = isToday ? "dot-today" : (isPast ? "dot-past" : "dot-upcoming");
+
+            <div class="reminder-item">
+                <div class="reminder-dot @dotClass"></div>
+                <div class="reminder-info">
+                    <div class="reminder-title">@r.Title</div>
+                    <div class="reminder-date">
+                        @r.EventDate.ToString("dddd, MMMM d, yyyy")
+                        @if (isToday) { <strong style="color:var(--coral);"> · Today!</strong> }
+                        @if (isPast) { <span style="color:var(--text-light)"> · Past</span> }
+                        · <span class="badge badge-category">@r.EventType</span>
+                        @if (r.NotifyHR) { <span class="badge" style="background:rgba(201,150,58,.15);color:var(--gold);">HR Notified</span> }
+                    </div>
+                    @if (!string.IsNullOrEmpty(r.Description))
+                    {
+                        <div style="font-size:.85rem;color:var(--text-mid);margin-top:.25rem;">@r.Description</div>
+                    }
+                </div>
+                <form asp-action="Delete" asp-route-id="@r.Id" method="post" style="flex-shrink:0;">
+                    @Html.AntiForgeryToken()
+                    <button type="submit" class="btn btn-danger btn-sm"
+                            onclick="return confirm('Delete this reminder?')">Delete</button>
+                </form>
+            </div>
+        }
+    }
+</div>

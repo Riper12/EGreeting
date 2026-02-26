@@ -1,0 +1,14 @@
+@{
+    ViewData["Title"] = "Welcome";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="landing">
+    <div class="landing-emoji">💌</div>
+    <h1>Share Joy with <span>E-Greetings</span></h1>
+    <p>Send beautiful digital greetings to your colleagues. Celebrate birthdays, anniversaries, achievements, and more — all in one place.</p>
+    <div class="landing-actions">
+        <a asp-controller="Account" asp-action="Login" class="btn btn-primary">✉ Sign In</a>
+        <a asp-controller="Account" asp-action="Register" class="btn btn-secondary">🌟 Create Account</a>
+    </div>
+</div>

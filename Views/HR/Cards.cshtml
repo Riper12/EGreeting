@@ -1,0 +1,40 @@
+@model List<EGreeting.Models.GreetingCard>
+@{
+    ViewData["Title"] = "HR – Manage Cards";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="page-container">
+    <div class="page-header d-flex align-center" style="justify-content:space-between;">
+        <div>
+            <a asp-action="Index" class="btn btn-secondary btn-sm mb-2">← Back</a>
+            <h1>🎨 Manage Cards</h1>
+            <p>@Model.Count greeting cards in the system.</p>
+        </div>
+        <a asp-action="AddCard" class="btn btn-primary">+ Add New Card</a>
+    </div>
+
+    <div class="cards-grid">
+        @{
+            var cardEmojis = new Dictionary<string, string>
+            {
+                ["Birthday"] = "🎂", ["Anniversary"] = "💛", ["Achievement"] = "🏆",
+                ["Wedding"] = "💍", ["Flower"] = "🌸", ["Gift"] = "🎁", ["Festival"] = "🎊"
+            };
+        }
+        @foreach (var card in Model)
+        {
+            string emoji = cardEmojis.ContainsKey(card.Category) ? cardEmojis[card.Category] : "💌";
+            <div class="greeting-card-thumb" style="cursor:default;">
+                <div class="card-thumb-img cat-@card.Category">@emoji</div>
+                <div class="card-thumb-body">
+                    <div class="card-thumb-title">@card.Title</div>
+                    <div class="card-thumb-cat">@card.Category</div>
+                    <div style="font-size:.75rem;color:var(--text-light);margin-top:.25rem;">
+                        @(card.IsActive ? "✅ Active" : "❌ Inactive")
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+</div>

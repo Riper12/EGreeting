@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] – E-Greeting</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body>
+    @if (User.Identity?.IsAuthenticated == true)
+    {
+    <nav class="navbar">
+        <a class="navbar-brand" asp-controller="Home" asp-action="Dashboard">
+            <span class="brand-icon">✉</span>
+            <span class="brand-text">E-Greeting</span>
+        </a>
+        <div class="nav-links">
+            <a asp-controller="Home" asp-action="Dashboard">Dashboard</a>
+            <a asp-controller="Greeting" asp-action="Send">Send Greeting</a>
+            <a asp-controller="Greeting" asp-action="Inbox">Inbox</a>
+            <a asp-controller="Greeting" asp-action="Cards">Browse Cards</a>
+            <a asp-controller="Reminder" asp-action="Index">Reminders</a>
+            @if (User.IsInRole("HR"))
+            {
+                <a asp-controller="HR" asp-action="Index" class="hr-link">HR Panel</a>
+            }
+        </div>
+        <div class="nav-user">
+            <span class="user-name">@User.Identity?.Name?.Split('@')[0]</span>
+            <form asp-controller="Account" asp-action="Logout" method="post" style="display:inline">
+                @Html.AntiForgeryToken()
+                <button type="submit" class="btn-logout">Sign Out</button>
+            </form>
+        </div>
+    </nav>
+    }
+
+    <main class="@(User.Identity?.IsAuthenticated == true ? "with-nav" : "")">
+        @if (TempData["Success"] != null)
+        {
+            <div class="alert-success">@TempData["Success"]</div>
+        }
+        @if (TempData["Error"] != null)
+        {
+            <div class="alert-error">@TempData["Error"]</div>
+        }
+        @RenderBody()
+    </main>
+
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

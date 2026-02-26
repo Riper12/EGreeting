@@ -1,0 +1,21 @@
+## .gitignore for ASP.NET Core
+
+# Build output
+bin/
+obj/
+
+# Visual Studio files
+.vs/
+*.user
+*.suo
+
+# User secrets
+appsettings.Development.json
+
+# NuGet
+*.nupkg
+packages/
+
+# OS files
+.DS_Store
+Thumbs.db

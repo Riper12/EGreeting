@@ -1,0 +1,83 @@
+@model EGreeting.Models.SendGreetingViewModel
+@{
+    ViewData["Title"] = "Send a Greeting";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+
+    var categories = Model.Cards.Select(c => c.Category).Distinct().OrderBy(c => c).ToList();
+    var cardEmojis = new Dictionary<string, string>
+    {
+        ["Birthday"] = "🎂", ["Anniversary"] = "💛", ["Achievement"] = "🏆",
+        ["Wedding"] = "💍", ["Flower"] = "🌸", ["Gift"] = "🎁", ["Festival"] = "🎊"
+    };
+}
+
+<div class="page-container">
+    <div class="page-header">
+        <h1>✉ Send a Greeting</h1>
+        <p>Choose a card, pick a recipient, and write your message.</p>
+    </div>
+
+    <form asp-controller="Greeting" asp-action="Send" method="post">
+        @Html.AntiForgeryToken()
+
+        <div class="send-layout">
+            <!-- Left: Card picker -->
+            <div>
+                <h2 class="section-title">Choose a Card</h2>
+
+                <div class="category-filter mb-2">
+                    <button type="button" class="filter-btn active" data-cat="">All</button>
+                    @foreach (var cat in categories)
+                    {
+                        <button type="button" class="filter-btn" data-cat="@cat">@cat</button>
+                    }
+                </div>
+
+                <div class="card-selector-grid">
+                    @foreach (var card in Model.Cards)
+                    {
+                        string emoji = cardEmojis.ContainsKey(card.Category) ? cardEmojis[card.Category] : "💌";
+                        <div class="greeting-card-thumb" data-card-id="@card.Id" data-category="@card.Category">
+                            <div class="card-thumb-img cat-@card.Category">@emoji</div>
+                            <div class="card-thumb-body">
+                                <div class="card-thumb-title">@card.Title</div>
+                                <div class="card-thumb-cat">@card.Category</div>
+                            </div>
+                        </div>
+                    }
+                </div>
+                <input type="hidden" id="GreetingCardId" name="GreetingCardId" value="" />
+            </div>
+
+            <!-- Right: Form -->
+            <div>
+                <div class="card" style="padding:2rem;">
+                    <div style="margin-bottom:1.5rem;text-align:center;">
+                        <div id="card-preview" style="font-size:4rem;min-height:60px;">💌</div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>To (Recipient)</label>
+                        <select name="RecipientId" class="form-control" required>
+                            <option value="">— Select colleague —</option>
+                            @foreach (var emp in Model.Employees)
+                            {
+                                <option value="@emp.Id">@emp.FullName (@emp.Department)</option>
+                            }
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Personal Message</label>
+                        <textarea name="PersonalMessage" class="form-control" rows="5"
+                                  placeholder="Write something heartfelt..." required></textarea>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary" style="width:100%;justify-content:center;">
+                        Send Greeting 💌
+                    </button>
+                </div>
+            </div>
+        </div>
+    </form>
+</div>

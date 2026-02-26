@@ -1,0 +1,52 @@
+@model EGreeting.Models.SentGreeting
+@{
+    ViewData["Title"] = "Greeting";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+
+    var cardEmojis = new Dictionary<string, string>
+    {
+        ["Birthday"] = "🎂", ["Anniversary"] = "💛", ["Achievement"] = "🏆",
+        ["Wedding"] = "💍", ["Flower"] = "🌸", ["Gift"] = "🎁", ["Festival"] = "🎊"
+    };
+    string emoji = cardEmojis.ContainsKey(Model.Card.Category) ? cardEmojis[Model.Card.Category] : "💌";
+}
+
+<div class="page-container">
+    <div style="margin-bottom:1.5rem;">
+        <a asp-controller="Greeting" asp-action="Inbox" class="btn btn-secondary btn-sm">← Back to Inbox</a>
+    </div>
+
+    <div class="greeting-view">
+        <div class="greeting-envelope">
+            <div class="envelope-card cat-@Model.Card.Category">@emoji</div>
+            <div class="envelope-body">
+                <div class="envelope-from">From</div>
+                <div class="envelope-name">@Model.Sender.FullName</div>
+                <div class="envelope-from">To</div>
+                <div class="envelope-name">@Model.Recipient.FullName</div>
+
+                <div class="envelope-message">
+                    "@Model.PersonalMessage"
+                </div>
+
+                <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem;margin-top:1.5rem;">
+                    <div>
+                        <span class="badge badge-category">@Model.Card.Category</span>
+                        <span style="font-size:.8rem;color:var(--text-light);margin-left:.5rem;">@Model.Card.Title</span>
+                    </div>
+                    <div style="font-size:.8rem;color:var(--text-light);">
+                        Sent @Model.SentAt.ToLocalTime().ToString("MMMM d, yyyy 'at' h:mm tt")
+                        @if (Model.IsRead && Model.ReadAt.HasValue)
+                        {
+                            <text> · Seen @Model.ReadAt.Value.ToLocalTime().ToString("MMM d")</text>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="text-center mt-3">
+            <a asp-controller="Greeting" asp-action="Send" class="btn btn-primary">Send a Greeting Back 💌</a>
+        </div>
+    </div>
+</div>

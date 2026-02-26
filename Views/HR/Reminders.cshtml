@@ -1,0 +1,44 @@
+@model List<EGreeting.Models.Reminder>
+@{
+    ViewData["Title"] = "HR – Employee Reminders";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="page-container">
+    <div class="page-header">
+        <a asp-action="Index" class="btn btn-secondary btn-sm mb-2">← Back</a>
+        <h1>🔔 HR Reminders</h1>
+        <p>Events flagged to notify the HR team.</p>
+    </div>
+
+    @if (!Model.Any())
+    {
+        <div class="empty-state">
+            <span class="emoji">🔔</span>
+            <p>No HR-flagged reminders yet.</p>
+        </div>
+    }
+    else
+    {
+        foreach (var r in Model)
+        {
+            bool isToday = r.EventDate.Date == DateTime.Today;
+            bool isPast = r.EventDate.Date < DateTime.Today;
+            <div class="reminder-item">
+                <div class="reminder-dot @(isToday ? "dot-today" : isPast ? "dot-past" : "dot-upcoming")"></div>
+                <div class="reminder-info">
+                    <div class="reminder-title">@r.Title <small style="color:var(--text-light)">— @r.User.FullName</small></div>
+                    <div class="reminder-date">
+                        @r.EventDate.ToString("dddd, MMMM d, yyyy")
+                        @if (isToday) { <strong style="color:var(--coral)"> · Today!</strong> }
+                        · <span class="badge badge-category">@r.EventType</span>
+                    </div>
+                    @if (!string.IsNullOrEmpty(r.Description))
+                    {
+                        <div style="font-size:.85rem;color:var(--text-mid);margin-top:.2rem;">@r.Description</div>
+                    }
+                </div>
+            </div>
+        }
+    }
+</div>

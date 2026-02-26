@@ -1,0 +1,43 @@
+@model List<EGreeting.Models.ApplicationUser>
+@{
+    ViewData["Title"] = "HR – Manage Employees";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="page-container">
+    <div class="page-header d-flex align-center" style="justify-content:space-between;flex-wrap:wrap;gap:1rem;">
+        <div>
+            <h1>👥 Manage Employees</h1>
+            <p>@Model.Count total accounts · @Model.Count(u => u.IsActive) active</p>
+        </div>
+        <div class="d-flex gap-2">
+            <a asp-action="Report" class="btn btn-gold">📊 Reports</a>
+            <a asp-action="AddCard" class="btn btn-secondary">🎨 Add Card</a>
+        </div>
+    </div>
+
+    <div class="hr-grid">
+        @foreach (var user in Model)
+        {
+            <div class="employee-card" style="@(!user.IsActive ? "opacity:.6;" : "")">
+                <div class="employee-avatar">@user.FullName[0]</div>
+                <div class="employee-info">
+                    <div class="employee-name">@user.FullName</div>
+                    <div class="employee-dept">@user.Department · @user.Email</div>
+                    <div class="employee-role @(user.Role == "HR" ? "role-hr" : "role-employee")">
+                        @user.Role
+                    </div>
+                    <div style="font-size:.75rem;color:var(--text-light);">
+                        Joined @user.DateJoined.ToString("MMM yyyy")
+                    </div>
+                </div>
+                <form asp-action="ToggleEmployee" asp-route-id="@user.Id" method="post">
+                    @Html.AntiForgeryToken()
+                    <button type="submit" class="btn btn-sm @(user.IsActive ? "btn-danger" : "btn-secondary")">
+                        @(user.IsActive ? "Disable" : "Enable")
+                    </button>
+                </form>
+            </div>
+        }
+    </div>
+</div>

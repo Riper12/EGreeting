@@ -1,0 +1,83 @@
+@model EGreeting.Models.InboxViewModel
+@{
+    ViewData["Title"] = "Inbox";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="page-container">
+    <div class="page-header d-flex align-center" style="justify-content:space-between;flex-wrap:wrap;gap:1rem;">
+        <div>
+            <h1>📬 Inbox</h1>
+            <p>@Model.UnreadCount unread greeting(s)</p>
+        </div>
+        <a asp-controller="Greeting" asp-action="Send" class="btn btn-primary">✉ Send New</a>
+    </div>
+
+    <div class="inbox-tabs">
+        <div class="inbox-tab active" data-tab="received">Received (@Model.Received.Count)</div>
+        <div class="inbox-tab" data-tab="sent">Sent (@Model.Sent.Count)</div>
+    </div>
+
+    <div id="received" class="inbox-panel active">
+        @if (!Model.Received.Any())
+        {
+            <div class="empty-state">
+                <span class="emoji">💌</span>
+                <p>Your inbox is empty. Maybe someone will send you a greeting soon!</p>
+            </div>
+        }
+        @foreach (var g in Model.Received)
+        {
+            <a href="/Greeting/View/@g.Id" class="inbox-row @(!g.IsRead ? "unread" : "")">
+                <div class="greeting-avatar">@g.Sender.FullName[0]</div>
+                <div class="flex-1">
+                    <div style="font-weight:600;">@g.Sender.FullName</div>
+                    <div style="font-size:.85rem;color:var(--text-light);">@g.Card.Title · @g.Card.Category</div>
+                </div>
+                <div style="text-align:right;">
+                    <div style="font-size:.8rem;color:var(--text-light);">@g.SentAt.ToLocalTime().ToString("MMM d, h:mm tt")</div>
+                    @if (!g.IsRead)
+                    {
+                        <span class="badge badge-unread">Unread</span>
+                    }
+                    else
+                    {
+                        <span class="badge badge-read">Read</span>
+                    }
+                </div>
+            </a>
+        }
+    </div>
+
+    <div id="sent" class="inbox-panel">
+        @if (!Model.Sent.Any())
+        {
+            <div class="empty-state">
+                <span class="emoji">📤</span>
+                <p>You haven't sent any greetings yet.</p>
+                <a asp-controller="Greeting" asp-action="Send" class="btn btn-primary mt-2">Send First Greeting</a>
+            </div>
+        }
+        @foreach (var g in Model.Sent)
+        {
+            <a href="/Greeting/View/@g.Id" class="inbox-row">
+                <div class="greeting-avatar">@g.Recipient.FullName[0]</div>
+                <div class="flex-1">
+                    <div style="font-weight:600;">To: @g.Recipient.FullName</div>
+                    <div style="font-size:.85rem;color:var(--text-light);">@g.Card.Title · @g.Card.Category</div>
+                </div>
+                <div style="text-align:right;">
+                    <div style="font-size:.8rem;color:var(--text-light);">@g.SentAt.ToLocalTime().ToString("MMM d, h:mm tt")</div>
+                    @if (g.IsRead)
+                    {
+                        <span class="badge badge-read">Seen</span>
+                    }
+                    else
+                    {
+                        <span class="badge" style="background:rgba(160,128,112,.1);color:var(--text-light);">Delivered</span>
+                    }
+                </div>
+            </a>
+        }
+    </div>
+</div>

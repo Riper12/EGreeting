@@ -1,0 +1,58 @@
+@model EGreeting.Models.GreetingCard
+@{
+    ViewData["Title"] = "Add Greeting Card";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="page-container">
+    <div style="margin-bottom:1.5rem;">
+        <a asp-action="Cards" class="btn btn-secondary btn-sm">← Back to Cards</a>
+    </div>
+
+    <div style="max-width:520px;">
+        <div class="page-header">
+            <h1>🎨 Add Greeting Card</h1>
+            <p>Create a new card template for employees to use.</p>
+        </div>
+
+        <div class="card">
+            <div class="card-body">
+                <form asp-action="AddCard" method="post">
+                    @Html.AntiForgeryToken()
+
+                    <div class="form-group">
+                        <label asp-for="Title">Card Title</label>
+                        <input asp-for="Title" class="form-control" placeholder="e.g. Happy Birthday!" />
+                    </div>
+
+                    <div class="form-group">
+                        <label asp-for="Category">Category</label>
+                        <select asp-for="Category" class="form-control">
+                            <option value="Birthday">Birthday</option>
+                            <option value="Anniversary">Anniversary</option>
+                            <option value="Achievement">Achievement</option>
+                            <option value="Wedding">Wedding</option>
+                            <option value="Flower">Flower</option>
+                            <option value="Gift">Gift</option>
+                            <option value="Festival">Festival</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label asp-for="Description">Description</label>
+                        <input asp-for="Description" class="form-control" placeholder="Short description" />
+                    </div>
+
+                    <div class="form-group">
+                        <label asp-for="ImageUrl">Image URL (optional)</label>
+                        <input asp-for="ImageUrl" class="form-control" placeholder="/images/cards/mycard.svg" />
+                    </div>
+
+                    <button type="submit" class="btn btn-primary" style="width:100%;justify-content:center;">
+                        Add Card 🎨
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

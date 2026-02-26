@@ -1,0 +1,143 @@
+@model EGreeting.Models.DashboardViewModel
+@{
+    ViewData["Title"] = "Dashboard";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    bool isHR = (bool)(ViewBag.IsHR ?? false);
+}
+
+<div class="page-container">
+
+    <div class="dashboard-hero">
+        <div>
+            <h1>Hello, <span>@ViewBag.UserName</span> 👋</h1>
+            <p>Here's what's happening in your greeting world today.</p>
+        </div>
+        <div class="d-flex gap-2">
+            <a asp-controller="Greeting" asp-action="Send" class="btn btn-primary">✉ Send Greeting</a>
+            <a asp-controller="Reminder" asp-action="Add" class="btn btn-gold btn-sm">+ Reminder</a>
+        </div>
+    </div>
+
+    <!-- Stats -->
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-icon coral">👥</div>
+            <div>
+                <div class="stat-value">@Model.TotalEmployees</div>
+                <div class="stat-label">Employees</div>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon gold">📤</div>
+            <div>
+                <div class="stat-value">@Model.TotalGreetingsSent</div>
+                <div class="stat-label">Sent</div>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon blush">📥</div>
+            <div>
+                <div class="stat-value">@Model.TotalGreetingsReceived</div>
+                <div class="stat-label">Received</div>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon coral">🔔</div>
+            <div>
+                <div class="stat-value" style="color:var(--coral)">@Model.UnreadGreetings</div>
+                <div class="stat-label">Unread</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="dashboard-grid">
+        <!-- Recent Greetings -->
+        <div class="card">
+            <div class="card-header">
+                <h3>📨 Recent Greetings</h3>
+                <a asp-controller="Greeting" asp-action="Inbox" class="btn btn-secondary btn-sm">View All</a>
+            </div>
+            <div class="card-body">
+                @if (!Model.RecentGreetings.Any())
+                {
+                    <div class="empty-state">
+                        <span class="emoji">💌</span>
+                        <p>No greetings yet. Be the first to send one!</p>
+                    </div>
+                }
+                else
+                {
+                    foreach (var g in Model.RecentGreetings)
+                    {
+                        <a href="/Greeting/View/@g.Id" style="text-decoration:none;color:inherit;">
+                        <div class="greeting-item @(!g.IsRead ? "unread" : "")">
+                            <div class="greeting-avatar">@g.Sender.FullName[0]</div>
+                            <div class="greeting-info">
+                                <div class="sender">@g.Sender.FullName</div>
+                                <div class="card-name">@g.Card.Title</div>
+                            </div>
+                            <div>
+                                <div class="greeting-time">@g.SentAt.ToLocalTime().ToString("MMM d")</div>
+                                @if (!g.IsRead)
+                                {
+                                    <span class="badge badge-unread">New</span>
+                                }
+                            </div>
+                        </div>
+                        </a>
+                    }
+                }
+            </div>
+        </div>
+
+        <!-- Upcoming Reminders -->
+        <div class="card">
+            <div class="card-header">
+                <h3>🔔 Upcoming Reminders</h3>
+                <a asp-controller="Reminder" asp-action="Index" class="btn btn-secondary btn-sm">View All</a>
+            </div>
+            <div class="card-body">
+                @if (!Model.UpcomingReminders.Any())
+                {
+                    <div class="empty-state">
+                        <span class="emoji">📅</span>
+                        <p>No upcoming reminders.</p>
+                    </div>
+                }
+                else
+                {
+                    foreach (var r in Model.UpcomingReminders)
+                    {
+                        bool isToday = r.EventDate.Date == DateTime.Today;
+                        <div class="reminder-item">
+                            <div class="reminder-dot @(isToday ? "dot-today" : "dot-upcoming")"></div>
+                            <div class="reminder-info">
+                                <div class="reminder-title">@r.Title</div>
+                                <div class="reminder-date">
+                                    @(isToday ? "Today!" : r.EventDate.ToString("MMM d, yyyy"))
+                                    · @r.EventType
+                                </div>
+                            </div>
+                        </div>
+                    }
+                }
+            </div>
+        </div>
+    </div>
+
+    @if (isHR)
+    {
+        <div class="card mt-3">
+            <div class="card-header">
+                <h3>⭐ HR Quick Actions</h3>
+            </div>
+            <div class="card-body d-flex gap-2" style="flex-wrap:wrap;">
+                <a asp-controller="HR" asp-action="Index" class="btn btn-gold">👥 Manage Employees</a>
+                <a asp-controller="HR" asp-action="Report" class="btn btn-secondary">📊 View Reports</a>
+                <a asp-controller="HR" asp-action="Reminders" class="btn btn-secondary">🔔 HR Reminders</a>
+                <a asp-controller="HR" asp-action="AddCard" class="btn btn-secondary">🎨 Add Card</a>
+            </div>
+        </div>
+    }
+
+</div>
